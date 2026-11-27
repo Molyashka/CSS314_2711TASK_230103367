@@ -1,0 +1,335 @@
+{
+  "student_id": 230103367,
+  "student_name": "Moldir Seitbak",
+  "backend": "omp",
+  "cpu_cores": 8,
+  "parameters": {
+    "N_T1": 4106496,
+    "BINS_T1": 51,
+    "ITERS_T2": 39840000,
+    "PAD_STRIDE": 24,
+    "ROWS_T3": 15456,
+    "SKEW_MOD": 47,
+    "GRID_H": 480,
+    "GRID_W": 576,
+    "OMEGA_SOR": 1.8699999999999999
+  },
+  "task1": {
+    "race_runs": [
+      {
+        "run": 1,
+        "lost_counts": 3042735,
+        "max_hist_error": 60341,
+        "max_weight_error": 83801.55859583852,
+        "time_seconds": 0.05147662491071969
+      },
+      {
+        "run": 2,
+        "lost_counts": 2894378,
+        "max_hist_error": 57269,
+        "max_weight_error": 79458.37412164223,
+        "time_seconds": 0.04836150002665818
+      },
+      {
+        "run": 3,
+        "lost_counts": 2915049,
+        "max_hist_error": 57785,
+        "max_weight_error": 80104.64673804116,
+        "time_seconds": 0.04596562497317791
+      },
+      {
+        "run": 4,
+        "lost_counts": 2983288,
+        "max_hist_error": 59023,
+        "max_weight_error": 81969.29347670182,
+        "time_seconds": 0.04763966705650091
+      },
+      {
+        "run": 5,
+        "lost_counts": 3033571,
+        "max_hist_error": 60066,
+        "max_weight_error": 83249.64915497106,
+        "time_seconds": 0.04901358298957348
+      },
+      {
+        "run": 6,
+        "lost_counts": 2982273,
+        "max_hist_error": 59219,
+        "max_weight_error": 82169.25750612977,
+        "time_seconds": 0.04751870792824775
+      },
+      {
+        "run": 7,
+        "lost_counts": 3019704,
+        "max_hist_error": 59801,
+        "max_weight_error": 83063.041484472,
+        "time_seconds": 0.04855666705407202
+      },
+      {
+        "run": 8,
+        "lost_counts": 2969748,
+        "max_hist_error": 58840,
+        "max_weight_error": 81891.75913248725,
+        "time_seconds": 0.04798300005495548
+      },
+      {
+        "run": 9,
+        "lost_counts": 2977887,
+        "max_hist_error": 59035,
+        "max_weight_error": 81832.67246084384,
+        "time_seconds": 0.04842674999963492
+      },
+      {
+        "run": 10,
+        "lost_counts": 2950240,
+        "max_hist_error": 58593,
+        "max_weight_error": 83144.50120435996,
+        "time_seconds": 0.04838499997276813
+      }
+    ],
+    "safe_runs": [
+      {
+        "threads": 1,
+        "time_seconds": 0.036174540990032256,
+        "worker_hits": [
+          4106496
+        ],
+        "bit_identical": true
+      },
+      {
+        "threads": 2,
+        "time_seconds": 0.019573792000301182,
+        "worker_hits": [
+          2053248,
+          2053248
+        ],
+        "bit_identical": true
+      },
+      {
+        "threads": 4,
+        "time_seconds": 0.011158665991388261,
+        "worker_hits": [
+          1026624,
+          1026624,
+          1026624,
+          1026624
+        ],
+        "bit_identical": true
+      },
+      {
+        "threads": 8,
+        "time_seconds": 0.010805417085066438,
+        "worker_hits": [
+          513312,
+          513312,
+          513312,
+          513312,
+          513312,
+          513312,
+          513312,
+          513312
+        ],
+        "bit_identical": true
+      }
+    ],
+    "total_histogram_count": 4106496,
+    "weighted_sum": 5648262.333790284,
+    "diagnosis": "The unsafe histogram performs concurrent read-modify-write operations on shared bins, which can cause lost updates. Thread-private buffers eliminate concurrent writes to the same histogram locations. Floating-point addition is not associative, so changing the accumulation order can produce different rounded results even when integer increments are atomic. A fixed thread merge order alone does not guarantee identical results across thread counts. The safe implementation uses split fixed-point integer accumulators followed by deterministic reduction to achieve bit-identical results."
+  },
+  "task2": {
+    "results": [
+      {
+        "threads": 1,
+        "unpadded_seconds": 0.12831749999895692,
+        "padded_seconds": 0.12874225003179163,
+        "speedup": 0.996700772025269,
+        "verification": "PASSED"
+      },
+      {
+        "threads": 2,
+        "unpadded_seconds": 0.7351200000848621,
+        "padded_seconds": 0.12859445891808718,
+        "speedup": 5.716576019446708,
+        "verification": "PASSED"
+      },
+      {
+        "threads": 4,
+        "unpadded_seconds": 2.002498458023183,
+        "padded_seconds": 0.12873158406000584,
+        "speedup": 15.55561110076728,
+        "verification": "PASSED"
+      },
+      {
+        "threads": 8,
+        "unpadded_seconds": 6.65196587506216,
+        "padded_seconds": 0.11926133395172656,
+        "speedup": 55.77638329749589,
+        "verification": "PASSED"
+      }
+    ],
+    "speedup_at_8_threads": 55.77638329749589,
+    "padding_bytes": 192,
+    "diagnosis": "False sharing occurs when independent thread states occupy the same cache line. Repeated writes cause cache-coherence ownership transfers and invalidations between CPU cores. Padding separates active thread states and reduces cache-line contention. The Apple M3 reports a 128-byte cache line, so the actual padding distance must be compared with this hardware property. Both implementations use identical atomic XOR updates to prevent compiler store elimination. Atomic instruction overhead is therefore included in the measured execution times."
+  },
+  "task3": {
+    "static_seconds": 0.024066041922196746,
+    "static_imbalance": 1.0024717888427404,
+    "static_worker_operations": [
+      1454634,
+      1455173,
+      1453589,
+      1454018,
+      1452794,
+      1453113,
+      1456385,
+      1456218
+    ],
+    "dynamic_trials": [
+      {
+        "chunk_size": 16,
+        "time_seconds": 0.0305406249826774,
+        "imbalance": 1.0000027501067386,
+        "max_error": 0.0,
+        "worker_operations": [
+          1454490,
+          1454490,
+          1454490,
+          1454493,
+          1454491,
+          1454490,
+          1454491,
+          1454489
+        ]
+      },
+      {
+        "chunk_size": 8,
+        "time_seconds": 0.021740749944001436,
+        "imbalance": 1.0000027501067386,
+        "max_error": 0.0,
+        "worker_operations": [
+          1454490,
+          1454490,
+          1454490,
+          1454493,
+          1454491,
+          1454490,
+          1454491,
+          1454489
+        ]
+      },
+      {
+        "chunk_size": 4,
+        "time_seconds": 0.02314295805990696,
+        "imbalance": 1.0000027501067386,
+        "max_error": 0.0,
+        "worker_operations": [
+          1454490,
+          1454490,
+          1454490,
+          1454493,
+          1454491,
+          1454490,
+          1454491,
+          1454489
+        ]
+      },
+      {
+        "chunk_size": 2,
+        "time_seconds": 0.026231124997138977,
+        "imbalance": 1.0000027501067386,
+        "max_error": 0.0,
+        "worker_operations": [
+          1454490,
+          1454490,
+          1454490,
+          1454493,
+          1454491,
+          1454490,
+          1454491,
+          1454489
+        ]
+      },
+      {
+        "chunk_size": 1,
+        "time_seconds": 0.02629754098597914,
+        "imbalance": 1.0000027501067386,
+        "max_error": 0.0,
+        "worker_operations": [
+          1454490,
+          1454490,
+          1454490,
+          1454493,
+          1454491,
+          1454490,
+          1454491,
+          1454489
+        ]
+      }
+    ],
+    "selected_dynamic": {
+      "chunk_size": 8,
+      "time_seconds": 0.021740749944001436,
+      "imbalance": 1.0000027501067386,
+      "max_error": 0.0,
+      "worker_operations": [
+        1454490,
+        1454490,
+        1454490,
+        1454493,
+        1454491,
+        1454490,
+        1454491,
+        1454489
+      ]
+    },
+    "speedup": 1.1069554630904943,
+    "diagnosis": "The static scheduler already achieved a nearly uniform distribution of operations. The original shared atomic cursor produced unequal operation counts because faster cores could claim more chunks than slower cores. The revised scheduler sorts rows by computational cost and assigns each row to the least-loaded worker queue. Workers then process their assigned queues in small batches using atomic cursors. This hybrid approach prioritizes operation-count balance while preserving numerical correctness. The preprocessing cost is included in the measured execution time."
+  },
+  "task4": {
+    "grid_height": 480,
+    "grid_width": 576,
+    "omega": 1.8699999999999999,
+    "sweeps": 600,
+    "results": [
+      {
+        "threads": 1,
+        "time_seconds": 0.24394862493500113,
+        "speedup": 1.0,
+        "initial_residual": 120.05930266890913,
+        "final_residual": 0.05049459257261901,
+        "max_abs_diff": 0.0,
+        "residual_error": 0.0
+      },
+      {
+        "threads": 2,
+        "time_seconds": 0.14838558295741677,
+        "speedup": 1.644018374783814,
+        "initial_residual": 120.05930266890913,
+        "final_residual": 0.05049459257261901,
+        "max_abs_diff": 0.0,
+        "residual_error": 0.0
+      },
+      {
+        "threads": 4,
+        "time_seconds": 0.11000312492251396,
+        "speedup": 2.217651772227727,
+        "initial_residual": 120.05930266890913,
+        "final_residual": 0.05049459257261901,
+        "max_abs_diff": 0.0,
+        "residual_error": 0.0
+      },
+      {
+        "threads": 8,
+        "time_seconds": 0.14810537500306964,
+        "speedup": 1.647128775238205,
+        "initial_residual": 120.05930266890913,
+        "final_residual": 0.05049459257261901,
+        "max_abs_diff": 0.0,
+        "residual_error": 0.0
+      }
+    ],
+    "grid_sum": 3881517.655516054,
+    "verification": "PASSED"
+  },
+  "verification_digest": "B840C126A363A99343B9"
+}
